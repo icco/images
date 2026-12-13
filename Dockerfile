@@ -1,5 +1,5 @@
 ARG BASE_IMAGE=ghcr.io/cshum/imagor-base:vips8.18.7-r20
-FROM golang:1.27.3-trixie AS go
+FROM golang:1.27.4-trixie AS go
 FROM ${BASE_IMAGE}-dev AS development
 COPY --from=go /usr/local/go /usr/local/go
 ENV PATH=/usr/local/go/bin:/go/bin:$PATH GOPATH=/go CGO_ENABLED=1
