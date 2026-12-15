@@ -19,7 +19,7 @@ type Processor interface {
 	Do(*http.Request, imagorpath.Params) (*imagor.Blob, error)
 }
 
-// Handler serves the image URL contract and health endpoint.
+// Handler serves the image URL contract, a homepage and the health endpoint.
 type Handler struct {
 	Processor Processor
 	MediaKey  string
@@ -32,6 +32,14 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		w.Header().Set("Allow", "GET, HEAD")
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if r.URL.Path == "/" {
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if r.Method != http.MethodHead {
+			_, _ = io.WriteString(w, homepage)
+		}
 		return
 	}
 	if r.URL.Path == "/healthz" {
@@ -91,3 +99,18 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 }
+
+const homepage = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>images</title>
+</head>
+<body>
+<h1>images</h1>
+<p>Resizes and serves images for Nat Welch's sites. Image URLs start with <code>/photos/</code>, <code>/wallpapers/</code> or <code>/etu/</code>.</p>
+<p><a href="https://github.com/icco/images">Source on GitHub</a></p>
+</body>
+</html>
+`

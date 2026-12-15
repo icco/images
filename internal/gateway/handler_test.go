@@ -29,6 +29,8 @@ func TestHTTPBoundary(t *testing.T) {
 		method, path  string
 		status, calls int
 	}{
+		{"GET", "/", 200, 0},
+		{"HEAD", "/", 200, 0},
 		{"GET", "/healthz", 200, 0},
 		{"POST", "/photos/a.jpg", 405, 0},
 		{"GET", "/unsafe/a.jpg", 404, 0},
