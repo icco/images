@@ -102,7 +102,7 @@ func run(ctx context.Context) error {
 		}
 	}()
 	handler := otelhttp.NewHandler(
-		gateway.Handler{Processor: app, MediaKey: key},
+		gateway.Handler{Processor: app, MediaKey: key}.Routes(),
 		"images",
 		otelhttp.WithFilter(func(req *http.Request) bool {
 			return req.URL.Path != "/metrics" && req.URL.Path != "/healthz"
