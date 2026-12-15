@@ -126,7 +126,7 @@ func TestPublicSourceInvalidation(t *testing.T) {
 			app.GetResultKey = resultKey
 			app.ResultStorages = []imagor.Storage{cacheSaveNotifier{results, saved}}
 		})
-		h := gateway.Handler{Processor: &Engine{Imagor: app}, MediaKey: "test-key"}
+		h := gateway.Handler{Processor: &Engine{Imagor: app}, MediaKey: "test-key"}.Routes()
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequestWithContext(t.Context(), "GET", path, nil))
 		results.wg.Wait()

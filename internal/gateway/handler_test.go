@@ -24,7 +24,7 @@ func (p *fakeProcessor) Do(r *http.Request, _ imagorpath.Params) (*imagor.Blob, 
 
 func TestHTTPBoundary(t *testing.T) {
 	p := &fakeProcessor{}
-	h := Handler{Processor: p, MediaKey: "test-key"}
+	h := Handler{Processor: p, MediaKey: "test-key"}.Routes()
 	for _, tt := range []struct {
 		method, path  string
 		status, calls int

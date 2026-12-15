@@ -12,6 +12,8 @@ import (
 
 	"github.com/cshum/imagor"
 	"github.com/cshum/imagor/imagorpath"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
 )
 
 // Processor is Imagor's typed request API; no internal HTTP listener is exposed.
@@ -19,36 +21,55 @@ type Processor interface {
 	Do(*http.Request, imagorpath.Params) (*imagor.Blob, error)
 }
 
-// Handler serves the image URL contract, a homepage and the health endpoint.
+// Handler holds what the image routes need.
 type Handler struct {
 	Processor Processor
 	MediaKey  string
 }
 
-func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Cache-Control", "private, no-store")
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
-	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+// Routes returns the gateway router: the homepage, the health endpoint and the image URL contract.
+func (h Handler) Routes() http.Handler {
+	r := chi.NewRouter()
+	r.Use(defaultHeaders)
+	r.Use(middleware.GetHead)
+	r.NotFound(func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, "Not found", http.StatusNotFound)
+	})
+	r.MethodNotAllowed(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Allow", "GET, HEAD")
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
+	})
+	r.Get("/", home)
+	r.Get("/healthz", health)
+	r.Get("/{source}/*", h.image)
+	return r
+}
+
+func defaultHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
+		next.ServeHTTP(w, r)
+	})
+}
+
+func home(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if r.Method != http.MethodHead {
+		_, _ = io.WriteString(w, homepage)
 	}
-	if r.URL.Path == "/" {
-		w.Header().Set("Cache-Control", "public, max-age=3600")
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		if r.Method != http.MethodHead {
-			_, _ = io.WriteString(w, homepage)
-		}
-		return
+}
+
+func health(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain")
+	if r.Method != http.MethodHead {
+		_, _ = io.WriteString(w, "images\n")
 	}
-	if r.URL.Path == "/healthz" {
-		w.Header().Set("Content-Type", "text/plain")
-		if r.Method != http.MethodHead {
-			_, _ = io.WriteString(w, "images\n")
-		}
-		return
-	}
+}
+
+func (h Handler) image(w http.ResponseWriter, r *http.Request) {
 	p, err := Request(r.URL, r.Header.Get("Accept"), h.MediaKey, time.Now())
 	if err != nil {
 		var e *requestError

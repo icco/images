@@ -5,6 +5,7 @@ go 1.27.3
 require (
 	cloud.google.com/go/storage v1.71.1
 	github.com/cshum/imagor v1.10.7
+	github.com/go-chi/chi/v5 v5.5.0
 	go.icco.me/gutil v1.1.2
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0
 	go.uber.org/zap v1.28.0

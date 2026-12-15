@@ -97,7 +97,7 @@ func TestNativeProcessingAndPrivateDeletion(t *testing.T) {
 			t.Error(err)
 		}
 	}()
-	h := gateway.Handler{Processor: app, MediaKey: "test-key"}
+	h := gateway.Handler{Processor: app, MediaKey: "test-key"}.Routes()
 	get := func(path, accept string) *httptest.ResponseRecorder {
 		t.Helper()
 		r := httptest.NewRequestWithContext(t.Context(), "GET", path, nil)
@@ -214,7 +214,7 @@ func TestBurstIsQueuedNotRejected(t *testing.T) {
 			t.Error(err)
 		}
 	}()
-	h := gateway.Handler{Processor: app, MediaKey: "test-key"}
+	h := gateway.Handler{Processor: app, MediaKey: "test-key"}.Routes()
 	const burst = 16 * concurrency
 	codes := make(chan int, burst)
 	for i := range burst {
@@ -271,7 +271,7 @@ func TestAgedResultIsStillServed(t *testing.T) {
 			t.Error(err)
 		}
 	}()
-	h := gateway.Handler{Processor: app, MediaKey: "test-key"}
+	h := gateway.Handler{Processor: app, MediaKey: "test-key"}.Routes()
 	get := func() {
 		t.Helper()
 		w := httptest.NewRecorder()
